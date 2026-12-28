@@ -25,24 +25,26 @@ jobs:
           if [ -f release.jks.b64 ]; then
             base64 -d release.jks.b64 > release.jks
           else
-            echo "::error::Falta release.jks.b64. No se crea una clave nueva porque Android no dejaria actualizar Chequeos Widget."
+            echo "::error::Falta release.jks.b64. No se crea una clave nueva porque Android no dejaria actualizar Chequeos."
             exit 1
           fi
       - name: Compilar
         run: gradle :app:assembleRelease --no-daemon --stacktrace
-      - run: cp app/build/outputs/apk/release/app-release.apk ChequeosWidget.apk
+      - run: cp app/build/outputs/apk/release/app-release.apk Chequeos.apk && cp Chequeos.apk ChequeosWidget.apk
       - name: Verificar que la firma sea la de siempre
-        run: python3 -I .github/firma.py ChequeosWidget.apk 10098e9613a19bea3f80e36b4fa65006a74cb8304cee00c340bace3c70b864cb
+        run: python3 -I .github/firma.py Chequeos.apk 10098e9613a19bea3f80e36b4fa65006a74cb8304cee00c340bace3c70b864cb
       # Ramas de prueba: solo compilan (el APK queda como archivo de la compilación, no se publica)
       - if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
-          name: ChequeosWidget-prueba
-          path: ChequeosWidget.apk
+          name: Chequeos-prueba
+          path: Chequeos.apk
       - if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: Chequeos Widget v${{ github.run_number }}
-          files: ChequeosWidget.apk
+          name: Chequeos v${{ github.run_number }}
+          files: |
+            Chequeos.apk
+            ChequeosWidget.apk
           make_latest: true

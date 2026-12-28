@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="ajustes"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/atajo_ajustes"
+        android:shortcutLongLabel="@string/atajo_ajustes">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="ar.mateo.chequeos"
+            android:targetClass="ar.mateo.chequeos.MainActivity" />
+    </shortcut>
+</shortcuts>
