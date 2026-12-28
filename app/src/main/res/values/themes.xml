@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tema" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowBackground">@color/fondoApp</item>
+        <item name="android:statusBarColor">@color/fondoApp</item>
+        <item name="android:navigationBarColor">@color/fondoApp</item>
+        <item name="android:windowLightStatusBar">@bool/claro</item>
+        <item name="android:windowLightNavigationBar">@bool/claro</item>
+        <item name="android:colorAccent">@color/acento</item>
+    </style>
+</resources>

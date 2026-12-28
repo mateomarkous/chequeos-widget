@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Chequeos Widget</string>
+    <string name="widget_name">Chequeos de hoy</string>
+    <string name="widget_desc">Lo que te toca hoy. Tocá una cosa y queda anotada.</string>
+</resources>

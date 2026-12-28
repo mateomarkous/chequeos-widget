@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fondo">#FFFFFFFF</color>
+    <color name="fondoApp">#FFF4F4F5</color>
+    <color name="tinta">#FF09090B</color>
+    <color name="suave">#FF71717A</color>
+    <color name="linea">#FFECECEE</color>
+    <color name="chip">#FFF4F4F5</color>
+    <color name="acento">#FF0D9488</color>
+    <color name="acentoTinta">#FFFFFFFF</color>
+    <color name="hechoFondo">#FFCCFBF1</color>
+</resources>
