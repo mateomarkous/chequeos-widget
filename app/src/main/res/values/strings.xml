@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Chequeos</string>
     <string name="atajo_ajustes">Ícono con la fecha</string>
+    <string name="icono_nombre">Chequeos · fecha de hoy</string>
+    <string name="icono_desc">El ícono de Chequeos con la fecha de hoy</string>
 </resources>

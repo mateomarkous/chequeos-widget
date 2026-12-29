@@ -50,7 +50,7 @@ class MainActivity : Activity() {
 
         val t2 = tarjeta()
         t2.addView(titulo("Cómo funciona"))
-        t2.addView(texto("• El número cambia solo pasada la medianoche. Si el celu está dormido, cambia cuando lo prendés.\n• No queda nada andando en segundo plano.\n• Abre tu Chequeos instalado, a pantalla completa.\n• El ícono viejo de Chequeos sacalo del inicio con «Quitar», sin desinstalarlo: este lo usa para abrirse.", 14f, R.color.suave).apply { setPadding(0, dp(6), 0, dp(12)); setLineSpacing(0f, 1.25f) })
+        t2.addView(texto("• El número cambia solo pasada la medianoche. Si el celu está dormido, cambia cuando lo prendés.\n• No queda nada andando en segundo plano.\n• Abre tu Chequeos instalado, a pantalla completa.\n• El ícono viejo de Chequeos (el del check solo) sacalo del inicio con «Quitar», sin desinstalarlo: este lo usa para abrirse.\n• Si tu pantalla de inicio no muestra el cartel, mantené apretado un lugar vacío → Widgets → Chequeos.", 14f, R.color.suave).apply { setPadding(0, dp(6), 0, dp(12)); setLineSpacing(0f, 1.25f) })
         t2.addView(boton("Abrir Chequeos", false) { startActivity(android.content.Intent(this, Abrir::class.java).putExtra("atajo", true)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)))
         raiz.addView(t2)
 
@@ -61,23 +61,24 @@ class MainActivity : Activity() {
         super.onResume()
         muestra.setImageBitmap(Icono.dibujar(this, n = dp(96)))
         Hoy.actualizar(this)
+        IconoHoy.pintarTodos(this)
         Hoy.programar(this)
         mostrarEstado()
     }
 
     private fun mostrarEstado() {
-        val fijo = Hoy.fijado(this)
+        val fijo = IconoHoy.hay(this)
         estado.text = when {
             fijo -> "Ya está en tu pantalla de inicio ✓"
-            !Hoy.sePuedeFijar(this) -> "Tu pantalla de inicio no deja agregarlo desde acá."
             else -> "Todavía no está en tu pantalla de inicio."
         }
+        if (Hoy.fijado(this)) estado.append("\nTenés el ícono anterior (el del loguito en la esquina): sacalo del inicio con «Quitar».")
         estado.append(if (Hoy.chequeosInstalado(this)) "\nTu Chequeos instalado: encontrado ✓ (se abre a pantalla completa)." else "\nNo encontré tu Chequeos instalado: se abre como app aparte.")
         poner.text = if (fijo) "Ponerlo otra vez" else "Poner en la pantalla de inicio"
     }
 
     private fun ponerIcono() {
-        if (!Hoy.fijar(this)) estado.text = "Tu pantalla de inicio no deja agregarlo desde acá. Probá con otro launcher."
+        if (!IconoHoy.fijar(this)) estado.text = "Tu pantalla de inicio no deja agregarlo desde acá: mantené apretado un lugar vacío del inicio → Widgets → Chequeos."
     }
 
     // ---- piezas de la pantalla ----

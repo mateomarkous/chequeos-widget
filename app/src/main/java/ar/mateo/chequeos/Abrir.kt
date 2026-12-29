@@ -20,8 +20,9 @@ class Abrir : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Hoy.actualizar(this)
+        IconoHoy.pintarTodos(this)
         Hoy.programar(this)
-        if (intent?.getBooleanExtra("atajo", false) != true && !Hoy.fijado(this)) {
+        if (intent?.getBooleanExtra("atajo", false) != true && !Hoy.puesto(this)) {
             startActivity(Intent(this, MainActivity::class.java)); finish(); return
         }
         if (Hoy.abrirInstalada(this)) { finish(); return }

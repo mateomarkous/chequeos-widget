@@ -15,9 +15,10 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * El ícono con la fecha es un acceso directo fijado en la pantalla de inicio («hoy»).
+ * El ícono con la fecha. Desde v6 es el widget 1×1 IconoHoy (Samsung les pone un loguito a los accesos directos);
+ * el acceso directo fijado «hoy» de v4/v5 se sigue actualizando para quien lo tenga puesto.
  * Una vez por día (alarma de medianoche, sin nada andando de fondo) se le cambia la imagen.
- * Usar un acceso directo y no 31 íconos de la app evita que el launcher lo saque del inicio cada noche.
+ * No se usan 31 íconos de la app (activity-alias): al cambiar el ícono, el launcher lo saca del inicio cada noche.
  */
 object Hoy {
     const val URL_APP = "https://mateomarkous.github.io/chequeos/"
@@ -43,6 +44,9 @@ object Hoy {
     fun fijado(c: Context): Boolean = try {
         sm(c)?.pinnedShortcuts?.any { it.id == ID && it.isEnabled } == true
     } catch (e: Exception) { false }
+
+    /** ¿Hay un ícono con la fecha en el inicio (widget v6 o acceso directo viejo)? */
+    fun puesto(c: Context) = IconoHoy.hay(c) || fijado(c)
 
     fun sePuedeFijar(c: Context) = sm(c)?.isRequestPinShortcutSupported == true
 
@@ -75,7 +79,7 @@ object Hoy {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val am = c.getSystemService(AlarmManager::class.java) ?: return
-        if (!fijado(c)) { am.cancel(pi); return }
+        if (!puesto(c)) { am.cancel(pi); return }
         val cal = Calendar.getInstance().apply {
             add(Calendar.DAY_OF_YEAR, 1)
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 5); set(Calendar.MILLISECOND, 0)

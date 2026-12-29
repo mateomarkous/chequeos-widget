@@ -9,6 +9,7 @@ class Medianoche : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action == Hoy.ACCION_FIJADO) Hoy.marcarHoy(c)
         Hoy.actualizar(c, forzar = i.action == Intent.ACTION_MY_PACKAGE_REPLACED || i.action == Intent.ACTION_TIMEZONE_CHANGED)
+        IconoHoy.pintarTodos(c)
         Hoy.programar(c)
     }
 }
