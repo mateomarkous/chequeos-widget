@@ -7,7 +7,7 @@ import android.os.Bundle
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.browser.trusted.TrustedWebActivityIntentBuilder
-import androidx.browser.trusted.TwaLauncher
+import com.google.androidbrowserhelper.trusted.TwaLauncher
 
 /**
  * Lo que se abre al tocar el ícono: pone al día la fecha y abre tu Chequeos, sin pantalla propia.
