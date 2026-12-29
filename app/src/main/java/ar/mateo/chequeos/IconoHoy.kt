@@ -13,7 +13,6 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.os.Bundle
-import android.util.TypedValue
 import android.widget.RemoteViews
 
 /**
@@ -50,11 +49,14 @@ class IconoHoy : AppWidgetProvider() {
         private fun pintar(c: Context, m: AppWidgetManager, id: Int) {
             val dm = c.resources.displayMetrics
             val o = try { m.getAppWidgetOptions(id) } catch (e: Exception) { Bundle() }
-            val ancho = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 80).takeIf { it > 0 } ?: 80
-            val alto = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 100).takeIf { it > 0 } ?: 100
-            // tamaño parecido a los íconos de Samsung: ~74 % del ancho de la celda, dejando lugar al nombre
-            val ladoDp = minOf(ancho * 0.74f, alto - 24f).coerceIn(40f, 72f)
-            val lado = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, ladoDp, dm).toInt()
+            // v6.1: Samsung informa la celda más chica de lo que es (el ícono salía ~30 % chico).
+            // La celda es por lo menos el ancho de la pantalla (en vertical) / 5 columnas;
+            // si la pantalla de inicio informa una celda más ancha, se usa esa.
+            val pantalla = minOf(dm.widthPixels, dm.heightPixels).toFloat()
+            val informada = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) * dm.density
+            val celda = maxOf(pantalla / 5f, informada).coerceAtMost(pantalla / 3f)
+            // los íconos de Samsung ocupan ~73,5 % del ancho de la celda (medido en la captura de Mateo: 159 de 216 px)
+            val lado = (celda * 0.735f).toInt()
 
             val v = RemoteViews(c.packageName, R.layout.icono_hoy)
             v.setImageViewBitmap(R.id.icono, recortado(c, lado))
