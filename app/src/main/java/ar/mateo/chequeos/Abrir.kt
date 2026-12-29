@@ -1,7 +1,6 @@
 package ar.mateo.chequeos
 
 import android.app.Activity
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.browser.customtabs.CustomTabColorSchemeParams
@@ -10,7 +9,7 @@ import androidx.browser.trusted.TrustedWebActivityIntentBuilder
 import com.google.androidbrowserhelper.trusted.TwaLauncher
 
 /**
- * Lo que se abre al tocar el ícono: pone al día la fecha y abre tu Chequeos, sin pantalla propia.
+ * Lo que se abre al tocar el ícono de la app: abre tu Chequeos, sin pantalla propia.
  * 1) tu Chequeos instalado (pantalla completa); 2) si no está, Chequeos como app de pantalla completa
  * (Trusted Web Activity; sin barra cuando el sitio confirma esta app); 3) el navegador.
  */
@@ -19,12 +18,7 @@ class Abrir : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        Hoy.actualizar(this)
-        IconoHoy.pintarTodos(this)
-        Hoy.programar(this)
-        if (intent?.getBooleanExtra("atajo", false) != true && !Hoy.puesto(this)) {
-            startActivity(Intent(this, MainActivity::class.java)); finish(); return
-        }
+        Hoy.apagarAccesoViejo(this)
         if (Hoy.abrirInstalada(this)) { finish(); return }
         sinBarras()
     }

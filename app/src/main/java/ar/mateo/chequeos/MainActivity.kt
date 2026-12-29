@@ -15,10 +15,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** Pantalla para poner el ícono con la fecha en el inicio. Se abre la primera vez o manteniendo apretado el ícono de la app. */
+/** Pantalla de ayuda: se abre manteniendo apretado el ícono de la app → «Ayuda». */
 class MainActivity : Activity() {
     private lateinit var estado: TextView
-    private lateinit var poner: Button
     private lateinit var muestra: ImageView
 
     private fun dp(x: Int) = (x * resources.displayMetrics.density).toInt()
@@ -31,27 +30,26 @@ class MainActivity : Activity() {
         raiz.addView(TextView(this).apply {
             text = "Chequeos"; textSize = 28f; setTypeface(typeface, Typeface.BOLD); setTextColor(col(R.color.tinta))
         })
-        raiz.addView(texto("Un ícono para tu pantalla de inicio que muestra la fecha de hoy, como el del calendario. Al tocarlo se abre tu Chequeos de siempre.", 15f, R.color.suave).apply { setPadding(0, dp(6), 0, dp(18)) })
+        raiz.addView(texto("Tocá el ícono de Chequeos y se abre tu Chequeos de siempre, a pantalla completa.", 15f, R.color.suave).apply { setPadding(0, dp(6), 0, dp(18)) })
 
         val t1 = tarjeta()
         t1.gravity = Gravity.CENTER_HORIZONTAL
         muestra = ImageView(this).apply {
             outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, v.width * 0.28f) }
+                override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, v.width * 0.30f) }
             }
             clipToOutline = true; elevation = dp(3).toFloat()
+            setImageResource(R.mipmap.ic_launcher)
         }
         t1.addView(muestra, LinearLayout.LayoutParams(dp(96), dp(96)).apply { topMargin = dp(6); bottomMargin = dp(14) })
         estado = texto("", 14f, R.color.suave).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(14)) }
         t1.addView(estado, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        poner = boton("Poner en la pantalla de inicio", true) { ponerIcono() }
-        t1.addView(poner, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)))
+        t1.addView(boton("Abrir Chequeos", true) { startActivity(android.content.Intent(this, Abrir::class.java)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)))
         raiz.addView(t1)
 
         val t2 = tarjeta()
-        t2.addView(titulo("Cómo funciona"))
-        t2.addView(texto("• El número cambia solo pasada la medianoche. Si el celu está dormido, cambia cuando lo prendés.\n• No queda nada andando en segundo plano.\n• Abre tu Chequeos instalado, a pantalla completa.\n• El ícono viejo de Chequeos (el del check solo) sacalo del inicio con «Quitar», sin desinstalarlo: este lo usa para abrirse.\n• Si tu pantalla de inicio no muestra el cartel, mantené apretado un lugar vacío → Widgets → Chequeos.", 14f, R.color.suave).apply { setPadding(0, dp(6), 0, dp(12)); setLineSpacing(0f, 1.25f) })
-        t2.addView(boton("Abrir Chequeos", false) { startActivity(android.content.Intent(this, Abrir::class.java).putExtra("atajo", true)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)))
+        t2.addView(titulo("Cómo ponerlo en el inicio"))
+        t2.addView(texto("1. Si tenés el ícono anterior con la fecha, mantenelo apretado y tocá «Quitar».\n2. Abrí la lista de apps, mantené apretado Chequeos y tocá «Agregar a Inicio» (o arrastralo).\n3. El ícono viejo de Chequeos (el del check solo) también lo podés quitar del inicio con «Quitar», sin desinstalarlo: esta app lo usa para abrirse a pantalla completa.", 14f, R.color.suave).apply { setPadding(0, dp(6), 0, dp(4)); setLineSpacing(0f, 1.25f) })
         raiz.addView(t2)
 
         setContentView(ScrollView(this).apply { addView(raiz); isFillViewport = true })
@@ -59,26 +57,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        muestra.setImageBitmap(Icono.dibujar(this, n = dp(96)))
-        Hoy.actualizar(this)
-        IconoHoy.pintarTodos(this)
-        Hoy.programar(this)
-        mostrarEstado()
-    }
-
-    private fun mostrarEstado() {
-        val fijo = IconoHoy.hay(this)
-        estado.text = when {
-            fijo -> "Ya está en tu pantalla de inicio ✓"
-            else -> "Todavía no está en tu pantalla de inicio."
-        }
-        if (Hoy.fijado(this)) estado.append("\nTenés el ícono anterior (el del loguito en la esquina): sacalo del inicio con «Quitar».")
-        estado.append(if (Hoy.chequeosInstalado(this)) "\nTu Chequeos instalado: encontrado ✓ (se abre a pantalla completa)." else "\nNo encontré tu Chequeos instalado: se abre como app aparte.")
-        poner.text = if (fijo) "Ponerlo otra vez" else "Poner en la pantalla de inicio"
-    }
-
-    private fun ponerIcono() {
-        if (!IconoHoy.fijar(this)) estado.text = "Tu pantalla de inicio no deja agregarlo desde acá: mantené apretado un lugar vacío del inicio → Widgets → Chequeos."
+        Hoy.apagarAccesoViejo(this)
+        estado.text = if (Hoy.chequeosInstalado(this)) "Tu Chequeos instalado: encontrado ✓\nSe abre a pantalla completa."
+            else "No encontré tu Chequeos instalado: se abre como app aparte. Instalalo desde mateomarkous.github.io/chequeos."
     }
 
     // ---- piezas de la pantalla ----

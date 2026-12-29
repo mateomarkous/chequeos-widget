@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Versión monocroma (íconos con tema): contorno del calendario y el check -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.4" android:fillColor="#00000000"
-        android:pathData="M38.7,54a15.3,15.3 0,1 0,30.6 0a15.3,15.3 0,1 0,-30.6 0z" />
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:fillColor="#00000000" android:pathData="M46.5,54.5L52,60L62.2,48.4" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:fillColor="#00000000"
+        android:pathData="M42,38.1h24a5.4,5.4 0,0 1,5.4 5.4v23a5.4,5.4 0,0 1,-5.4 5.4h-24a5.4,5.4 0,0 1,-5.4 -5.4v-23a5.4,5.4 0,0 1,5.4 -5.4z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M36.6,45.5h34.8v3h-34.8z M43,34.5a2,2 0,0 1,4 0v5a2,2 0,0 1,-4 0z M61,34.5a2,2 0,0 1,4 0v5a2,2 0,0 1,-4 0z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" android:pathData="M46.3,60.6L51.6,65.9L61.8,55.3" />
 </vector>

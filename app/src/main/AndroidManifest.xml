@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Solo para volver a programar el cambio de fecha cuando se prende el celu. Nada de internet. -->
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-
     <!-- Para encontrar tu Chequeos instalado desde el link y abrirlo a pantalla completa.
          v5: sin este permiso Android escondía la app web instalada (solo dejaba ver navegadores).
          La app no se publica en Play Store, así que se puede usar. -->
@@ -32,7 +29,7 @@
         android:supportsRtl="true"
         android:theme="@style/Tema">
 
-        <!-- El ícono de la app: abre Chequeos (o, la primera vez, la pantalla para poner el ícono con la fecha) -->
+        <!-- El ícono de la app (v7, fijo): abre tu Chequeos a pantalla completa -->
         <activity
             android:name=".Abrir"
             android:exported="true"
@@ -53,28 +50,5 @@
             android:label="@string/app_name"
             android:launchMode="singleTask" />
 
-        <!-- v6: el ícono con la fecha, como widget de 1×1 que se ve igual que un ícono (sin loguito de Samsung) -->
-        <receiver
-            android:name=".IconoHoy"
-            android:exported="true"
-            android:label="@string/icono_nombre">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/icono_hoy_info" />
-        </receiver>
-
-        <receiver
-            android:name=".Medianoche"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
     </application>
 </manifest>

@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícono fijo de la app (el del inicio con la fecha lo dibuja Icono.kt): check turquesa grande -->
+<!-- v7: ícono fijo de Chequeos (logo «Oscuro» que eligió Mateo): calendario blanco con banda turquesa y un check.
+     Todo queda dentro de la zona segura del ícono adaptable (círculo de 33 de radio en el centro). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FF2DD4BF" android:pathData="M37,54a17,17 0,1 0,34 0a17,17 0,1 0,-34 0z" />
-    <path android:strokeColor="#FF042F2E" android:strokeWidth="4.9" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:fillColor="#00000000" android:pathData="M46.5,54.5L52,60L62.2,48.4" />
+    <!-- sombra suave -->
+    <path android:fillColor="#6E000000"
+        android:pathData="M42,38.5h24a7,7 0,0 1,7 7v23a7,7 0,0 1,-7 7h-24a7,7 0,0 1,-7 -7v-23a7,7 0,0 1,7 -7z" />
+    <!-- hoja -->
+    <path android:fillColor="#FFFAFAFA"
+        android:pathData="M42,36.5h24a7,7 0,0 1,7 7v23a7,7 0,0 1,-7 7h-24a7,7 0,0 1,-7 -7v-23a7,7 0,0 1,7 -7z" />
+    <!-- banda turquesa -->
+    <path android:fillColor="#FF14B8A6"
+        android:pathData="M42,36.5h24a7,7 0,0 1,7 7v4.5h-38v-4.5a7,7 0,0 1,7 -7z" />
+    <!-- anillas -->
+    <path android:fillColor="#FFE4E4E7"
+        android:pathData="M43,34.5a2,2 0,0 1,4 0v5a2,2 0,0 1,-4 0z M61,34.5a2,2 0,0 1,4 0v5a2,2 0,0 1,-4 0z" />
+    <!-- check -->
+    <path android:strokeColor="#FF0D9488" android:strokeWidth="5.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" android:pathData="M46.3,60.6L51.6,65.9L61.8,55.3" />
 </vector>

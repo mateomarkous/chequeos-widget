@@ -1,98 +1,26 @@
 package ar.mateo.chequeos
 
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
-import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
-import android.graphics.drawable.Icon
 import android.net.Uri
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 
 /**
- * El ícono con la fecha. Desde v6 es el widget 1×1 IconoHoy (Samsung les pone un loguito a los accesos directos);
- * el acceso directo fijado «hoy» de v4/v5 se sigue actualizando para quien lo tenga puesto.
- * Una vez por día (alarma de medianoche, sin nada andando de fondo) se le cambia la imagen.
- * No se usan 31 íconos de la app (activity-alias): al cambiar el ícono, el launcher lo saca del inicio cada noche.
+ * v7 (29/12/2026): Chequeos es un ícono de app común y fijo que abre tu Chequeos instalado a pantalla completa.
+ * Se sacó el ícono con la fecha del día (acceso directo de v4/v5 y widget de v6): en Samsung el acceso directo
+ * lleva un loguito, el widget queda chico o recortado y cambiar el ícono de la app cada noche lo saca del inicio.
  */
 object Hoy {
     const val URL_APP = "https://mateomarkous.github.io/chequeos/"
-    const val ID = "hoy"
-    const val ACCION_MEDIANOCHE = "ar.mateo.chequeos.MEDIANOCHE"
-    const val ACCION_FIJADO = "ar.mateo.chequeos.FIJADO"
-    private const val PREFS = "hoy"
-
-    private fun hoyTxt() = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
-    private fun sm(c: Context) = c.getSystemService(ShortcutManager::class.java)
-    private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    fun info(c: Context): ShortcutInfo {
-        val abrir = Intent(Intent.ACTION_VIEW).setClass(c, Abrir::class.java).putExtra("atajo", true)
-        return ShortcutInfo.Builder(c, ID)
-            .setShortLabel("Chequeos")
-            .setLongLabel("Chequeos de hoy")
-            .setIcon(Icon.createWithAdaptiveBitmap(Icono.dibujar(c)))
-            .setIntent(abrir)
-            .build()
-    }
-
-    fun fijado(c: Context): Boolean = try {
-        sm(c)?.pinnedShortcuts?.any { it.id == ID && it.isEnabled } == true
-    } catch (e: Exception) { false }
-
-    /** ¿Hay un ícono con la fecha en el inicio (widget v6 o acceso directo viejo)? */
-    fun puesto(c: Context) = IconoHoy.hay(c) || fijado(c)
-
-    fun sePuedeFijar(c: Context) = sm(c)?.isRequestPinShortcutSupported == true
-
-    /** Abre el cartel de Android «Agregar a la pantalla de inicio». */
-    fun fijar(c: Context): Boolean {
-        val m = sm(c) ?: return false
-        if (!m.isRequestPinShortcutSupported) return false
-        val aviso = PendingIntent.getBroadcast(
-            c, 2, Intent(c, Medianoche::class.java).setAction(ACCION_FIJADO),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        return m.requestPinShortcut(info(c), aviso.intentSender)
-    }
-
-    /** Si cambió el día, le pone la imagen nueva. [forzar] la pone igual. */
-    fun actualizar(c: Context, forzar: Boolean = false) {
-        if (!fijado(c)) return
-        val hoy = hoyTxt()
-        if (!forzar && prefs(c).getString("dia", "") == hoy) return
-        val ok = try { sm(c)?.updateShortcuts(listOf(info(c))) == true } catch (e: Exception) { false }
-        if (ok) prefs(c).edit().putString("dia", hoy).apply()
-    }
-
-    fun marcarHoy(c: Context) = prefs(c).edit().putString("dia", hoyTxt()).apply()
-
-    /** Una sola alarma, pasada la medianoche. No despierta el celu: si está dormido, se cambia cuando lo prendés. */
-    fun programar(c: Context) {
-        val pi = PendingIntent.getBroadcast(
-            c, 1, Intent(c, Medianoche::class.java).setAction(ACCION_MEDIANOCHE),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        val am = c.getSystemService(AlarmManager::class.java) ?: return
-        if (!puesto(c)) { am.cancel(pi); return }
-        val cal = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, 1)
-            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 5); set(Calendar.MILLISECOND, 0)
-        }
-        am.setAndAllowWhileIdle(AlarmManager.RTC, cal.timeInMillis, pi)
-    }
+    private const val ID_VIEJO = "hoy"
 
     private fun ver(u: String) = Intent(Intent.ACTION_VIEW, Uri.parse(u)).addCategory(Intent.CATEGORY_BROWSABLE)
 
     /**
      * Tu Chequeos instalado desde el link (la app web instalada, de Chrome o de Samsung Internet).
      * Es la app que abre la dirección de Chequeos pero no abre cualquier página (los navegadores sí).
-     * v5: antes solo se buscaba con el permiso de ver navegadores y la app instalada quedaba invisible.
      */
     fun appInstalada(c: Context): ResolveInfo? {
         val navegadores = buscar(c, ver("https://example.com/")).map { it.activityInfo.packageName }.toSet()
@@ -116,6 +44,15 @@ object Hoy {
     /** Último recurso: el navegador común. */
     fun abrirNavegador(c: Context) {
         try { c.startActivity(ver(URL_APP).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
+    }
+
+    /** El acceso directo con la fecha de v4/v5, si quedó en el inicio: se apaga con un aviso. */
+    fun apagarAccesoViejo(c: Context) {
+        try {
+            val sm = c.getSystemService(ShortcutManager::class.java) ?: return
+            if (sm.pinnedShortcuts.any { it.id == ID_VIEJO && it.isEnabled })
+                sm.disableShortcuts(listOf(ID_VIEJO), "Este ícono ya no se usa: quitalo y usá el ícono de la app Chequeos")
+        } catch (e: Exception) { }
     }
 
     @Suppress("DEPRECATION")
