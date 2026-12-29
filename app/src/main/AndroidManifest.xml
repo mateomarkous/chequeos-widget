@@ -4,12 +4,24 @@
     <!-- Solo para volver a programar el cambio de fecha cuando se prende el celu. Nada de internet. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Para encontrar tu Chequeos instalado desde el link y abrirlo a pantalla completa -->
+    <!-- Para encontrar tu Chequeos instalado desde el link y abrirlo a pantalla completa.
+         v5: sin este permiso Android escondía la app web instalada (solo dejaba ver navegadores).
+         La app no se publica en Play Store, así que se puede usar. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" android:host="mateomarkous.github.io" android:pathPrefix="/chequeos/" />
+        </intent>
+        <!-- Navegadores que pueden abrir Chequeos como app (Trusted Web Activity) -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
         </intent>
     </queries>
 

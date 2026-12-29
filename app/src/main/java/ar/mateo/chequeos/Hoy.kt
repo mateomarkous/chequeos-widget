@@ -83,26 +83,35 @@ object Hoy {
         am.setAndAllowWhileIdle(AlarmManager.RTC, cal.timeInMillis, pi)
     }
 
-    /** Abre tu Chequeos instalado (pantalla completa). Si no está instalado, lo abre en Chrome. */
-    fun abrirChequeos(c: Context) {
-        val i = Intent(Intent.ACTION_VIEW, Uri.parse(URL_APP))
-            .addCategory(Intent.CATEGORY_BROWSABLE)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val lista = buscar(c, i)
-        val instalada = lista.firstOrNull { it.activityInfo.packageName.startsWith("org.chromium.webapk") }
-        when {
-            instalada != null -> i.setClassName(instalada.activityInfo.packageName, instalada.activityInfo.name)
-            lista.any { it.activityInfo.packageName == "com.android.chrome" } -> i.setPackage("com.android.chrome")
-        }
-        try { c.startActivity(i) } catch (e: Exception) {
-            c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(URL_APP)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
+    private fun ver(u: String) = Intent(Intent.ACTION_VIEW, Uri.parse(u)).addCategory(Intent.CATEGORY_BROWSABLE)
+
+    /**
+     * Tu Chequeos instalado desde el link (la app web instalada, de Chrome o de Samsung Internet).
+     * Es la app que abre la dirección de Chequeos pero no abre cualquier página (los navegadores sí).
+     * v5: antes solo se buscaba con el permiso de ver navegadores y la app instalada quedaba invisible.
+     */
+    fun appInstalada(c: Context): ResolveInfo? {
+        val navegadores = buscar(c, ver("https://example.com/")).map { it.activityInfo.packageName }.toSet()
+        return buscar(c, ver(URL_APP))
+            .filter { it.activityInfo.packageName != c.packageName && it.activityInfo.packageName !in navegadores }
+            .sortedBy { if (it.activityInfo.packageName.startsWith("org.chromium.webapk")) 0 else 1 }
+            .firstOrNull()
     }
 
-    /** ¿Está tu Chequeos instalado desde el link? */
-    fun chequeosInstalado(c: Context): Boolean {
-        val i = Intent(Intent.ACTION_VIEW, Uri.parse(URL_APP)).addCategory(Intent.CATEGORY_BROWSABLE)
-        return buscar(c, i).any { it.activityInfo.packageName.startsWith("org.chromium.webapk") }
+    fun chequeosInstalado(c: Context) = appInstalada(c) != null
+
+    /** Abre tu Chequeos instalado, a pantalla completa. Devuelve false si no lo encuentra. */
+    fun abrirInstalada(c: Context): Boolean {
+        val a = appInstalada(c) ?: return false
+        return try {
+            c.startActivity(ver(URL_APP).setClassName(a.activityInfo.packageName, a.activityInfo.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: Exception) { false }
+    }
+
+    /** Último recurso: el navegador común. */
+    fun abrirNavegador(c: Context) {
+        try { c.startActivity(ver(URL_APP).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
     }
 
     @Suppress("DEPRECATION")

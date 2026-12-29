@@ -50,8 +50,8 @@ class MainActivity : Activity() {
 
         val t2 = tarjeta()
         t2.addView(titulo("Cómo funciona"))
-        t2.addView(texto("• El número cambia solo pasada la medianoche. Si el celu está dormido, cambia cuando lo prendés.\n• No queda nada andando en segundo plano.\n• Abre tu Chequeos instalado, a pantalla completa. Si no lo tenés instalado, se abre en Chrome.\n• El ícono viejo de Chequeos sacalo del inicio con «Quitar», sin desinstalarlo: este lo usa para abrirse.", 14f, R.color.suave).apply { setPadding(0, dp(6), 0, dp(12)); setLineSpacing(0f, 1.25f) })
-        t2.addView(boton("Abrir Chequeos", false) { Hoy.abrirChequeos(this) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)))
+        t2.addView(texto("• El número cambia solo pasada la medianoche. Si el celu está dormido, cambia cuando lo prendés.\n• No queda nada andando en segundo plano.\n• Abre tu Chequeos instalado, a pantalla completa.\n• El ícono viejo de Chequeos sacalo del inicio con «Quitar», sin desinstalarlo: este lo usa para abrirse.", 14f, R.color.suave).apply { setPadding(0, dp(6), 0, dp(12)); setLineSpacing(0f, 1.25f) })
+        t2.addView(boton("Abrir Chequeos", false) { startActivity(android.content.Intent(this, Abrir::class.java).putExtra("atajo", true)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)))
         raiz.addView(t2)
 
         setContentView(ScrollView(this).apply { addView(raiz); isFillViewport = true })
@@ -72,7 +72,7 @@ class MainActivity : Activity() {
             !Hoy.sePuedeFijar(this) -> "Tu pantalla de inicio no deja agregarlo desde acá."
             else -> "Todavía no está en tu pantalla de inicio."
         }
-        if (!Hoy.chequeosInstalado(this)) estado.append("\nNo encontré tu Chequeos instalado: se va a abrir en Chrome.")
+        estado.append(if (Hoy.chequeosInstalado(this)) "\nTu Chequeos instalado: encontrado ✓ (se abre a pantalla completa)." else "\nNo encontré tu Chequeos instalado: se abre como app aparte.")
         poner.text = if (fijo) "Ponerlo otra vez" else "Poner en la pantalla de inicio"
     }
 
